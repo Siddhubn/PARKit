@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PARKit — Reserve parking slots online</title>
+  <meta name="description" content="PARKit is a Django app for reserving parking slots, with user and staff dashboards, timed pricing, a simulated payment form, and SQLite storage.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0b0b">
+  <link rel="canonical" href="https://siddhubn.github.io/PARKit/">
+  <meta property="og:title" content="PARKit">
+  <meta property="og:description" content="PARKit is a Django app for reserving parking slots, with user and staff dashboards, timed pricing, a simulated payment form, and SQLite storage.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://siddhubn.github.io/PARKit/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#content">PARKit</a>
+      <nav class="site-nav" aria-label="Sections">
+        <ul>
+          <li><a href="#what">What it is</a></li>
+          <li><a href="#used">Where it's used</a></li>
+          <li><a href="#run">Run locally</a></li>
+          <li><a href="#stack">Tech stack</a></li>
+          <li><a href="#future">Future scope</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="content">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="kicker">Python · Django</p>
+          <h1 id="content" tabindex="-1">PARKit</h1>
+          <p class="tagline">Book a parking slot, pay on a form, and manage slots from a staff dashboard.</p>
+          <ul class="badges" aria-label="Technologies">
+            <li>Python</li>
+            <li>Django 5.1.4</li>
+            <li>SQLite</li>
+            <li>WhiteNoise</li>
+            <li>Gunicorn</li>
+            <li>Ionicons</li>
+          </ul>
+          <div class="hero-actions">
+            <a class="btn btn-github" href="https://github.com/Siddhubn/PARKit">View on GitHub</a>
+            <a class="btn btn-live" href="https://parkit-4od3.onrender.com/">Live Preview</a>
+          </div>
+        </div>
+        <aside class="hero-aside">
+          <svg class="mark" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+            <rect x="28" y="28" width="104" height="104" rx="8" stroke="#ffffff" stroke-width="3"/>
+            <path d="M48 72h64M48 88h64M48 104h40" stroke="#2a2a2a" stroke-width="2"/>
+            <rect x="52" y="52" width="56" height="36" rx="4" stroke="#e10600" stroke-width="3"/>
+            <text x="80" y="76" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk, sans-serif" font-size="18" font-weight="700">P</text>
+            <circle cx="64" cy="118" r="6" fill="#e10600"/>
+            <circle cx="96" cy="118" r="6" fill="#e10600"/>
+          </svg>
+          <dl class="aside-facts">
+            <div>
+              <dt>Pricing</dt>
+              <dd>0 / 150+ / 500 per day</dd>
+            </div>
+            <div>
+              <dt>Roles</dt>
+              <dd>user or staff dashboard</dd>
+            </div>
+            <div>
+              <dt>Storage</dt>
+              <dd>SQLite, or /data on Render</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="what" aria-labelledby="what-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">01</p>
+          <h2 id="what-heading">What it is</h2>
+        </div>
+        <div class="prose">
+          <p>PARKit is a Django site for reserving parking slots. Visitors can register, log in, pick an open slot with start and end times, and open a payment form. Staff users land on a separate dashboard to create or delete slots and to review reservations and transactions.</p>
+          <p>The Django project lives under <code>parkit/</code>. The app is <code>parkingit</code>, with models for slots, reservations, and transactions. Pricing is computed on <code>Reservation.calculate_price</code>: free for two hours or less, then 150 plus 100 for each extra two-hour block up to ten hours, then 500 per day for longer stays.</p>
+          <p>Payment is a simulated checkout page. The reserve path creates a <code>Transaction</code> with a fixed amount of 100 and redirects to <code>/payment/</code>. The form itself posts to <code>#</code>, so it does not call <code>process_payment</code>.</p>
+        </div>
+        <div class="card-grid">
+          <article class="card">
+            <h3>Public pages</h3>
+            <p><code>/</code>, <code>/services/</code>, <code>/about-us/</code>, and <code>/contact-us/</code> are static marketing pages. Register and login sit at <code>/register/</code> and <code>/login/</code>.</p>
+          </article>
+          <article class="card">
+            <h3>User dashboard</h3>
+            <p>At <code>/dashboard/</code>, signed-in users list open slots, reserve one, leave feedback on a reservation, and see their transactions.</p>
+          </article>
+          <article class="card">
+            <h3>Staff dashboard</h3>
+            <p>Users with <code>is_staff</code> go to <code>/admin-dashboard/</code> after login. They can create slots with a number and location, delete slots, and browse all reservations and payments.</p>
+          </article>
+          <article class="card">
+            <h3>Payment form</h3>
+            <p><code>/payment/</code> shows a card and address form. It is for demo input. There is no real payment provider in the dependencies.</p>
+          </article>
+          <article class="card">
+            <h3>Timed pricing</h3>
+            <p><code>calculate_price</code> uses whole hours from start to end. Under two hours costs 0. From three to ten hours it uses the 150 and +100 steps. Above ten hours it bills 500 times the number of days spanned.</p>
+          </article>
+          <article class="card">
+            <h3>SQLite data</h3>
+            <p>Locally the database is <code>parkit/db.sqlite3</code>. When the <code>RENDER</code> environment variable is set, settings point the database at <code>/data/db.sqlite3</code> for the Render disk.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="used" aria-labelledby="used-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">02</p>
+          <h2 id="used-heading">Where it's used</h2>
+        </div>
+        <div class="prose">
+          <p>You run it yourself, or open the Render deployment linked above. It fits a class project or a small lot demo where one SQLite file is enough and payment only needs to look like a checkout page.</p>
+        </div>
+        <div class="split-grid">
+          <article class="card">
+            <h3>Book a slot</h3>
+            <p>A driver registers, picks an open slot, sets times, and is sent to the payment page.</p>
+          </article>
+          <article class="card">
+            <h3>Leave feedback</h3>
+            <p>After a reservation exists, the user dashboard accepts a short feedback string on that row.</p>
+          </article>
+          <article class="card">
+            <h3>Stock the lot</h3>
+            <p>A staff account adds or removes slots and sets each slot's location string (default in the model is <code>Banglore</code>).</p>
+          </article>
+          <article class="card">
+            <h3>Review money rows</h3>
+            <p>Staff see every transaction with a duration derived from the linked reservation's start and end times.</p>
+          </article>
+        </div>
+        <p class="prose">The checkout form does not charge a card. Treat amounts and card fields as sample UI only.</p>
+      </div>
+    </section>
+
+    <section class="section" id="run" aria-labelledby="run-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">03</p>
+          <h2 id="run-heading">Run it locally</h2>
+        </div>
+        <div class="prose">
+          <h3>Prerequisites</h3>
+          <ul class="plain-list">
+            <li>Python 3.11 matches the GitHub Actions matrix in <code>.github/workflows/django.yml</code>. Django 5.1.4 needs a current Python 3 release.</li>
+            <li>Work inside the <code>parkit/</code> folder. That is where <code>manage.py</code> and <code>requirements.txt</code> live. The README's <code>cd parkit</code> step assumes you are already in the cloned repo root.</li>
+          </ul>
+        </div>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Clone and install</p>
+            <div class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="cmd-install" aria-label="Copy install commands">
+              <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+              <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+            </button>
+            <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-install">git clone https://github.com/Siddhubn/PARKit.git
+cd PARKit/parkit
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt</code></pre>
+        </div>
+        <p>On Windows, activate with <code>venv\Scripts\activate</code> instead of <code>source venv/bin/activate</code>.</p>
+
+        <h3>Environment variables</h3>
+        <p>There is no <code>.env</code> loader and no <code>.env.example</code>. Settings read the process environment directly. Names only, no values:</p>
+        <dl class="env-list">
+          <div>
+            <dt>RENDER</dt>
+            <dd>Optional. When this variable is present, SQLite uses <code>/data/db.sqlite3</code>. When it is unset, the database file is <code>parkit/db.sqlite3</code>.</dd>
+          </div>
+          <div>
+            <dt>DJANGO_SETTINGS_MODULE</dt>
+            <dd>Optional locally. <code>manage.py</code> and <code>wsgi.py</code> default to <code>parkit.settings</code>. <code>render.yaml</code> sets the same value for the web service.</dd>
+          </div>
+        </dl>
+        <p><code>SECRET_KEY</code> and <code>DEBUG</code> are hardcoded in <code>parkit/parkit/settings.py</code>. They are not read from the environment today.</p>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Migrate and create a staff user</p>
+            <div class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="cmd-migrate" aria-label="Copy migrate and createsuperuser commands">
+              <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+              <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+            </button>
+            <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-migrate">python manage.py migrate
+python manage.py createsuperuser</code></pre>
+        </div>
+        <p>Staff login uses Django's <code>is_staff</code> flag. A superuser created here can open the custom admin dashboard after login.</p>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Start</p>
+            <div class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="cmd-run" aria-label="Copy start command">
+              <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+              <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+            </button>
+            <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-run">python manage.py runserver</code></pre>
+        </div>
+        <p>Then open:</p>
+        <ul class="route-list">
+          <li><code>http://127.0.0.1:8000/</code> home</li>
+          <li><code>http://127.0.0.1:8000/register/</code> register</li>
+          <li><code>http://127.0.0.1:8000/login/</code> login</li>
+          <li><code>http://127.0.0.1:8000/dashboard/</code> user dashboard</li>
+          <li><code>http://127.0.0.1:8000/admin-dashboard/</code> staff dashboard</li>
+          <li><code>http://127.0.0.1:8000/payment/</code> payment form</li>
+          <li><code>http://127.0.0.1:8000/admin/</code> Django admin site</li>
+        </ul>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Deploy-style start (same as Procfile)</p>
+            <div class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="cmd-gunicorn" aria-label="Copy gunicorn command">
+              <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+              <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+            </button>
+            <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-gunicorn">gunicorn parkit.wsgi:application</code></pre>
+        </div>
+        <p>Run that from <code>parkit/</code> so the <code>parkit</code> package resolves. The root <code>Procfile</code> and <code>render.yaml</code> use the same command. CI also runs <code>collectstatic</code> and <code>manage.py test</code> from that folder.</p>
+      </div>
+    </section>
+
+    <section class="section" id="stack" aria-labelledby="stack-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">04</p>
+          <h2 id="stack-heading">Tech stack</h2>
+        </div>
+        <ul class="stack">
+          <li>
+            <strong>Python</strong>
+            <p>CI installs Python 3.11. Dependencies are pinned in <code>parkit/requirements.txt</code>.</p>
+          </li>
+          <li>
+            <strong>Django 5.1.4</strong>
+            <p>Project package <code>parkit/parkit/</code>, app <code>parkingit</code>, templates under <code>parkingit/templates/</code>.</p>
+          </li>
+          <li>
+            <strong>SQLite</strong>
+            <p>Default engine. Path switches to <code>/data/db.sqlite3</code> when <code>RENDER</code> is set.</p>
+          </li>
+          <li>
+            <strong>WhiteNoise</strong>
+            <p>Middleware plus <code>CompressedManifestStaticFilesStorage</code> for collected static files.</p>
+          </li>
+          <li>
+            <strong>Gunicorn</strong>
+            <p><code>Procfile</code> and <code>render.yaml</code> start <code>gunicorn parkit.wsgi:application</code>.</p>
+          </li>
+          <li>
+            <strong>Custom CSS and Ionicons</strong>
+            <p><code>master.html</code> loads <code>style1.css</code> and Ionicons 7.1.0 from unpkg. The README mentions Bootstrap and Font Awesome; those libraries are not linked in the templates.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="future" aria-labelledby="future-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">05</p>
+          <h2 id="future-heading">Future scope</h2>
+        </div>
+        <div class="prose">
+          <p>These are the next steps already implied by the code and the docs, not a new product plan.</p>
+        </div>
+        <ol class="steps">
+          <li>Point the payment form at <code>/process-payment/</code>. <code>payments.html</code> still uses <code>action="#"</code>, so <code>process_payment</code> never runs from the UI.</li>
+          <li>Fix the redirects inside <code>process_payment</code>. It sends success to <code>user_dashboard</code> and the GET fallback to <code>payments</code>, and neither name exists in <code>parkingit/urls.py</code> (the real names are <code>dashboard</code> and <code>payment_page</code>).</li>
+          <li>Create the reserve-time <code>Transaction</code> with <code>calculate_price()</code> instead of the hard-coded <code>amount=100.00</code> in <code>dashboard</code>.</li>
+          <li>Register <code>ParkingSlot</code>, <code>Reservation</code>, and <code>Transaction</code> in <code>admin.py</code>. The file is empty, so Django admin has nothing from this app.</li>
+          <li>Align the README tree with the repo. It still describes a <code>reservations/</code> app and top-level <code>templates/</code>; the live code is <code>parkingit/</code>.</li>
+          <li>Load <code>SECRET_KEY</code> and <code>DEBUG</code> from the environment for deploy. Both are fixed strings in <code>settings.py</code> today, with <code>DEBUG = True</code>.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Built by <a href="https://github.com/Siddhubn">Siddharth B N</a></p>
+    </div>
+  </footer>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75"></rect>
+      <path d="M16 8V5H4v12h3" fill="none" stroke="currentColor" stroke-width="1.75"></path>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M5 12.5 10 17.5 19 7.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+  </svg>
+  <script src="script.js"></script>
+</body>
+</html>
